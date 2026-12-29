@@ -59,16 +59,18 @@ class Number
     private function populateLog10AndDigits(): void
     {
         if ($this->blobId) {
-            $result = $this->db->query("SELECT digits, full_digit, log10 FROM prime_blob WHERE id=$this->blobId");
-            $this->digits = $result[0];
-            $this->decimalExpansion = str_replace(" ", "", $result[1]);
-            $this->log10 = $result[2];
+            $result = $this->db->query("SELECT digits, full_digit, log10
+                FROM prime_blob WHERE id=$this->blobId")->fetch(PDO::FETCH_ASSOC);
+            $this->digits = $result["digits"];
+            $this->decimalExpansion = str_replace(" ", "", $result["full_digit"]);
+            $this->log10 = $result["log10"];
         } elseif ($this->id) {
-            $result = $this->db->query("SELECT digits, log10, blob_id FROM prime WHERE id=$this->id");
-            $this->digits = $result[0];
-            $this->log10 = $result[1];
-            if (!empty($result[2])) {
-                $this->blobId = $result[2];
+            $result = $this->db->query("SELECT digits, log10, blob_id FROM prime WHERE id=$this->id")
+                ->fetch(PDO::FETCH_ASSOC);
+            $this->digits = $result["digits"];
+            $this->log10 = $result["log10"];
+            if (!empty($result["blob_id"])) {
+                $this->blobId = $result["blob_id"];
             }
         } else {
             $this->decimalExpansion = getDecimalExpansion($this->desc, $this->log10);
@@ -86,23 +88,26 @@ class Number
             return $this->decimalExpansion;
         }
         if ($this->blobId) {
-            $result = $this->db->query("SELECT digits, full_digit, log10 FROM prime_blob WHERE id=$this->blobId");
-            $this->digits = $result[0];
-            $this->decimalExpansion = str_replace(" ", "", $result[1]);
-            $this->log10 = $result[2];
+            $result = $this->db->query("SELECT digits, full_digit, log10 
+                FROM prime_blob WHERE id=$this->blobId")->fetch(PDO::FETCH_ASSOC);
+            $this->digits = $result["digits"];
+            $this->decimalExpansion = str_replace(" ", "", $result["full_digit"]);
+            $this->log10 = $result["log10"];
         } elseif ($this->desc) {
             $this->decimalExpansion = getDecimalExpansion($this->desc, $this->log10);
             $this->digits = strlen($this->decimalExpansion);
             $this->log10 /= log(10);
         } else {
-            $result = $this->db->query("SELECT prime.digits, prime.blob_id, prime.description, prime_blob.full_digit, prime.log10  
-                FROM prime LEFT JOIN prime_blob ON prime.id=prime_blob.prime_id WHERE id=$this->id");
-            $this->digits = $result[0];
-            $this->desc = $result[2];
-            $this->log10 = $result[4];
-            if (!empty($result[1])) {
-                $this->blobId = $result[1];
-                $this->decimalExpansion = str_replace(" ", "", $result[3]);
+            $result = $this->db->query("SELECT prime.digits, prime.blob_id, prime.description,
+                prime_blob.full_digit, prime.log10
+                FROM prime LEFT JOIN prime_blob ON prime.id=prime_blob.prime_id WHERE id=$this->id")
+                ->fetch(PDO::FETCH_ASSOC);
+            $this->digits = $result["digits"];
+            $this->desc = $result["description"];
+            $this->log10 = $result["log10"];
+            if (!empty($result["blob_id"])) {
+                $this->blobId = $result["blob_id"];
+                $this->decimalExpansion = str_replace(" ", "", $result["full_digit"]);
             } else {
                 $this->decimalExpansion = getDecimalExpansion($this->desc);
             }
