@@ -74,7 +74,6 @@ class Number
             }
         } else {
             $this->decimalExpansion = getDecimalExpansion($this->desc, $this->log10);
-            $this->log10 /= log(10);
             $this->digits = strlen($this->decimalExpansion);
         }
     }
@@ -96,7 +95,6 @@ class Number
         } elseif ($this->desc) {
             $this->decimalExpansion = getDecimalExpansion($this->desc, $this->log10);
             $this->digits = strlen($this->decimalExpansion);
-            $this->log10 /= log(10);
         } else {
             $result = $this->db->query("SELECT prime.digits, prime.blob_id, prime.description,
                 prime_blob.full_digit, prime.log10
