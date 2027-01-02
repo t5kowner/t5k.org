@@ -16,14 +16,12 @@ class GeneralizedRepunit extends BaseLinter
     {
         //we allow Generalized Repunits if they can be written as (b^n-1)/(b-1)
         //with the restrictions b!=2 (these are Mersenne), b!=10 (this is a Repunit), b>0 (negative bases are weird),
-        //n>=5 (everything works with n=2, making the list pointless,
-        //n=3 is testable as n(n+1)+1, making n-1 tests easy which would fill the list,
-        //and n=4 is never prime since 4 isn't prime)
+        //5n>=b (copied from Chris' implementation, see https://github.com/t5kowner/t5k.org/discussions/85)
         if (preg_match('/^\((\d+)\^(\d+)-1\)\/(\d+)$/', $prime->prime, $matches)) {
             $b = $matches[1];
             $n = $matches[2];
             $b2 = $matches[3];
-            if ($b > 3 && $n >= 5 && ($b - 1 == $b2) && $b != 10) {
+            if ($b > 3 && (5 * $n >= $b) && ($b - 1 == $b2) && $b != 10) {
                 return [new LintResult(Category::GeneralizedRepunit, true, "generalized repunit")];
             }
         } elseif (preg_match('/^R\(\d+\)$/', $prime->prime)) {
